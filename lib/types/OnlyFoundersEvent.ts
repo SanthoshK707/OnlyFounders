@@ -504,3 +504,110 @@ export type InvestmentWithRelations = Investment & {
     investor_team: Team;
     target_team: Team;
 };
+
+// ============================================
+// Admin-Specific Types
+// ============================================
+
+export type AdminAction =
+    | 'event_frozen'
+    | 'event_unfrozen'
+    | 'event_stage_changed'
+    | 'event_timeline_updated'
+    | 'team_state_override'
+    | 'announcement_created'
+    | 'pitch_started'
+    | 'pitch_completed'
+    | 'pitch_cancelled'
+    | 'pitch_skipped'
+    | 'pitch_queue_reordered'
+    | 'bidding_opened'
+    | 'bidding_closed'
+    | 'cluster_stage_changed'
+    | 'cluster_monitor_assigned'
+    | 'cluster_settings_updated'
+    | 'cluster_created'
+    | 'teams_shuffled'
+    | 'team_cluster_reassigned'
+    | 'teams_bulk_assigned'
+    | 'team_updated';
+
+export interface AdminActionLog {
+    id: string;
+    event_type: AdminAction;
+    actor_id: string;
+    actor_name?: string;
+    actor_role?: UserRole;
+    target_id?: string;
+    metadata?: Record<string, any>;
+    ip_address?: string;
+    created_at: string;
+}
+
+export interface PitchQueueItem {
+    id: string;
+    teamId: string;
+    teamName: string;
+    founders: string;
+    domain?: string;
+    position: number;
+    status: PitchStatus;
+}
+
+export interface ActiveSession {
+    teamId: string;
+    teamName: string;
+    domain: string;
+    batch: string;
+    stage: string;
+    timerSeconds: number;
+    isRunning: boolean;
+    startTime?: Date;
+}
+
+export interface ClusterWithStats extends Cluster {
+    teams?: Team[];
+    teamsCount?: number;
+    activePitch?: string;
+    completedPitches?: number;
+    pitch_schedule?: PitchSchedule[];
+}
+
+// Admin API Request Types
+export interface AdminClusterAction {
+    action: 
+        | 'start_pitch' 
+        | 'stop_pitch' 
+        | 'skip_pitch' 
+        | 'reorder_queue'
+        | 'toggle_bidding'
+        | 'set_stage'
+        | 'assign_monitor'
+        | 'update_settings';
+    clusterId?: string;
+    data?: Record<string, any>;
+}
+
+export interface AdminTeamAction {
+    action: 
+        | 'shuffle' 
+        | 'reassign_cluster' 
+        | 'bulk_assign'
+        | 'update_team';
+    teamId?: string;
+    clusterId?: string;
+    teamIds?: string[];
+    data?: Record<string, any>;
+}
+
+export interface AdminSessionAction {
+    action: 
+        | 'freeze' 
+        | 'unfreeze' 
+        | 'set_stage'
+        | 'update_timeline'
+        | 'announce'
+        | 'override_team';
+    data?: Record<string, any>;
+}
+
